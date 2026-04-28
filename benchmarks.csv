@@ -1,9 +1,14 @@
 device,vram_gb,os,engine,engine_version,model,quantization,prompt_tokens,generation_tokens,prompt_eval_tps,generation_tps,batch_size,n_gpu_layers,flash_attention,power_draw_w,date_tested,video_url,notes
-RTX 5090,32,Linux,llama.cpp,,Qwen3.6-635B-A3B,Q4_KM,512,,7300,220,,,,,,https://www.youtube.com/watch?v=3vdM73WV7BI&t=314,Live chat generation speed
-RTX 5090,32,Linux,llama.cpp,,Qwen3.6-635B-A3B,Q4_KM,512,,7300,240,,,,,,https://www.youtube.com/watch?v=3vdM73WV7BI&t=290,llama-bench; generation speed increases for longer text
-RTX 4090,24,Linux,llama.cpp,,Qwen3.6-635B-A3B,Q4_KM,512,,6700,168,,,,,,https://www.youtube.com/watch?v=3vdM73WV7BI&t=203,Live chat generation speed
-RTX 4090,24,Linux,llama.cpp,,Qwen3.6-635B-A3B,Q4_KM,512,,6600,180,,,,,,https://www.youtube.com/watch?v=3vdM73WV7BI&t=303,llama-bench; prompt eval drops slightly for longer contexts
-RTX 3090,24,Linux,llama.cpp,,Qwen3.6-635B-A3B,Q4_KM,512,,3700,137,,,,,,https://www.youtube.com/watch?v=3vdM73WV7BI&t=203,Live chat generation speed
-RTX 3090,24,Linux,llama.cpp,,Qwen3.6-635B-A3B,Q4_KM,512,,3000,143,,,,,,https://www.youtube.com/watch?v=3vdM73WV7BI&t=315,llama-bench; prompt eval drops to ~3000 for longer contexts
-Mac M5 Max,128,macOS,llama.cpp,,Qwen3.6-635B-A3B,Q4_KM,512,,3000,95,,,,,,https://www.youtube.com/watch?v=3vdM73WV7BI&t=215,Live chat generation speed
-Mac M5 Max,128,macOS,llama.cpp,,Qwen3.6-635B-A3B,Q4_KM,512,,2000,84,,,,,,https://www.youtube.com/watch?v=3vdM73WV7BI&t=281,llama-bench; prompt eval drops to ~2000; generation drops to 81 for longer text
+RTX 5090,32,Linux,llama.cpp,,Qwen3.6-35B-A3B,Q4_KM,512,,7300,220,,,,,,https://www.youtube.com/watch?v=3vdM73WV7BI&t=314,Live chat generation speed
+RTX 5090,32,Linux,llama.cpp,,Qwen3.6-35B-A3B,Q4_KM,512,,7300,240,,,,,,https://www.youtube.com/watch?v=3vdM73WV7BI&t=290,llama-bench; generation speed increases for longer text
+RTX 4090,24,Linux,llama.cpp,,Qwen3.6-35B-A3B,Q4_KM,512,,6700,168,,,,,,https://www.youtube.com/watch?v=3vdM73WV7BI&t=203,Live chat generation speed
+RTX 4090,24,Linux,llama.cpp,,Qwen3.6-35B-A3B,Q4_KM,512,,6600,180,,,,,,https://www.youtube.com/watch?v=3vdM73WV7BI&t=303,llama-bench; prompt eval drops slightly for longer contexts
+RTX 3090,24,Linux,llama.cpp,,Qwen3.6-35B-A3B,Q4_KM,512,,3700,137,,,,,,https://www.youtube.com/watch?v=3vdM73WV7BI&t=203,Live chat generation speed
+RTX 3090,24,Linux,llama.cpp,,Qwen3.6-35B-A3B,Q4_KM,512,,3000,143,,,,,,https://www.youtube.com/watch?v=3vdM73WV7BI&t=315,llama-bench; prompt eval drops to ~3000 for longer contexts
+Mac M5 Max,128,macOS,llama.cpp,,Qwen3.6-35B-A3B,Q4_KM,512,,3000,95,,,,,,https://www.youtube.com/watch?v=3vdM73WV7BI&t=215,Live chat generation speed
+Mac M5 Max,128,macOS,llama.cpp,,Qwen3.6-35B-A3B,Q4_KM,512,,2000,84,,,,,,https://www.youtube.com/watch?v=3vdM73WV7BI&t=281,llama-bench; prompt eval drops to ~2000; generation drops to 81 for longer text
+RX 6700 XT,12,Linux,llama.cpp,,gemma-4-E4B-it,Q4_K_M,512,128,1395.55,,512,99,yes,155,2026-04-02,,llama-bench pp512
+RX 6700 XT,12,Linux,llama.cpp,,gemma-4-E4B-it,Q4_K_M,2048,128,1351.06,,2048,99,yes,155,2026-04-02,,llama-bench pp2048
+RX 6700 XT,12,Linux,llama.cpp,,gemma-4-E4B-it,Q4_K_M,8192,128,1280.26,,8192,99,yes,155,2026-04-02,,llama-bench pp8192
+RX 6700 XT,12,Linux,llama.cpp,,gemma-4-E4B-it,Q4_K_M,512,128,,67.75,512,99,yes,155,2026-04-02,,llama-bench tg128
+RX 6700 XT,12,Linux,llama.cpp,,gemma-4-E4B-it,Q4_K_M,512,512,,67.49,512,99,yes,155,2026-04-02,,llama-bench tg512
