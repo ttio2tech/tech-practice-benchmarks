@@ -7,8 +7,10 @@ All data comes from real hardware testing on the [Tech-Practice](https://www.you
 ## Quick Links
 
 - **[View Benchmarks](benchmarks.csv)** — GitHub renders this as a searchable, sortable table
-- **[Submit Your Own Results](CONTRIBUTING.md)**
+- **[Submit Your Results (Easy Form)](../../issues/new?template=submit-benchmark.yml)** — fill out a form, no git required
+- **[Submit via Pull Request](CONTRIBUTING.md)** — for advanced users
 - **[Test Methodology](#test-methodology)**
+- **[Full Instructions](CONTRIBUTING.md)** — how to run the benchmark step by step
 
 ## Latest Results: Qwen 3.6 635B-A3B (Q4_KM)
 

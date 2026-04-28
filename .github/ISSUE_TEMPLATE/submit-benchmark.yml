@@ -1,0 +1,202 @@
+name: Submit Benchmark Result
+description: Submit your llama-bench results to be added to the database
+title: "[Benchmark] {device} — {model}"
+labels: ["benchmark-submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## Submit Your Benchmark
+        Fill out the form below. We'll verify and add your results to the database.
+
+        **Requirements:** Results must come from `llama-bench` (not Ollama, LM Studio, or other wrappers).
+
+  - type: input
+    id: device
+    attributes:
+      label: Device
+      description: GPU or SoC name
+      placeholder: "e.g., RTX 4070 Ti Super, Mac M4 Pro, RX 7900 XTX"
+    validations:
+      required: true
+
+  - type: input
+    id: vram
+    attributes:
+      label: VRAM / Unified RAM (GB)
+      description: "Run nvidia-smi or check system specs"
+      placeholder: "e.g., 16"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating System
+      options:
+        - Linux
+        - macOS
+        - Windows
+    validations:
+      required: true
+
+  - type: input
+    id: engine_version
+    attributes:
+      label: llama.cpp Version
+      description: "Run: git log --oneline -1 in your llama.cpp directory"
+      placeholder: "e.g., b5678 or 2026-04-25"
+    validations:
+      required: true
+
+  - type: input
+    id: model
+    attributes:
+      label: Model Name
+      description: Exact name as it appears on Hugging Face
+      placeholder: "e.g., Qwen3.6-635B-A3B"
+    validations:
+      required: true
+
+  - type: input
+    id: model_url
+    attributes:
+      label: Model Download URL
+      description: Link to the exact GGUF file on Hugging Face
+      placeholder: "https://huggingface.co/..."
+    validations:
+      required: false
+
+  - type: dropdown
+    id: quantization
+    attributes:
+      label: Quantization
+      options:
+        - Q4_0
+        - Q4_K_S
+        - Q4_K_M
+        - Q5_0
+        - Q5_K_S
+        - Q5_K_M
+        - Q6_K
+        - Q8_0
+        - F16
+        - Other (specify in notes)
+    validations:
+      required: true
+
+  - type: input
+    id: prompt_tokens
+    attributes:
+      label: Prompt Tokens (-p flag)
+      description: "Default: 512"
+      placeholder: "512"
+    validations:
+      required: true
+
+  - type: input
+    id: generation_tokens
+    attributes:
+      label: Generation Tokens (-n flag)
+      description: "Default: 128"
+      placeholder: "128"
+    validations:
+      required: true
+
+  - type: input
+    id: prompt_eval_tps
+    attributes:
+      label: Prompt Eval Speed (tokens/sec)
+      description: From llama-bench output — the "pp" number
+      placeholder: "e.g., 7300"
+    validations:
+      required: true
+
+  - type: input
+    id: generation_tps
+    attributes:
+      label: Generation Speed (tokens/sec)
+      description: From llama-bench output — the "tg" number
+      placeholder: "e.g., 240"
+    validations:
+      required: true
+
+  - type: input
+    id: batch_size
+    attributes:
+      label: Batch Size (-b flag)
+      description: "Default: 2048. Leave blank if you didn't change it."
+      placeholder: "2048"
+    validations:
+      required: false
+
+  - type: input
+    id: n_gpu_layers
+    attributes:
+      label: GPU Layers (-ngl flag)
+      description: "-1 means all layers offloaded to GPU"
+      placeholder: "-1"
+    validations:
+      required: false
+
+  - type: dropdown
+    id: flash_attention
+    attributes:
+      label: Flash Attention
+      options:
+        - "yes"
+        - "no"
+        - "not sure"
+    validations:
+      required: false
+
+  - type: input
+    id: power_draw
+    attributes:
+      label: Power Draw (watts, optional)
+      description: "Run nvidia-smi during benchmark. Leave blank if unknown."
+      placeholder: "e.g., 350"
+    validations:
+      required: false
+
+  - type: textarea
+    id: terminal_output
+    attributes:
+      label: Terminal Output
+      description: Paste your full llama-bench output here. This helps us verify the results.
+      render: shell
+      placeholder: |
+        $ ./build/bin/llama-bench -m model.gguf -p 512 -n 128 -r 3
+        ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes (optional)
+      description: Anything unusual about your setup, driver version, cooling, etc.
+      placeholder: "e.g., NVIDIA driver 570.86, custom water cooling, ran at 4K desktop resolution"
+    validations:
+      required: false
+
+  - type: input
+    id: video_url
+    attributes:
+      label: Video URL (optional)
+      description: If you recorded the benchmark, link it here
+      placeholder: "https://youtube.com/..."
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: confirmation
+    attributes:
+      label: Checklist
+      options:
+        - label: I used llama-bench (not Ollama, LM Studio, or another wrapper)
+          required: true
+        - label: No other GPU-intensive workloads were running during the test
+          required: true
+        - label: I rebooted or cleared memory before testing
+          required: false
