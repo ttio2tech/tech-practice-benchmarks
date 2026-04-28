@@ -18,20 +18,24 @@ If you're comfortable with git:
 1. Fork this repository
 2. Add your row(s) to `benchmarks.csv`
 3. Fill in every column you can — leave blank what you can't measure
-4. Open a Pull Request with your llama-bench terminal output in the PR description
+4. Open a Pull Request with your benchmark terminal output in the PR description
 
 ---
 
 ## Before You Test
 
-1. **Use llama.cpp** — This repo standardizes on llama.cpp for comparability. Other engines (Ollama, LM Studio, vLLM) use different backends and the numbers aren't directly comparable.
-2. **Use GGUF models** — Note the exact quantization you used.
+1. **Pick your engine** — llama.cpp is our baseline (and preferred for comparability). We also accept results from Ollama, vLLM, ExLlamaV2, LM Studio, MLX, and other engines — just make sure to record which engine and version you used.
+2. **Note the exact model and quantization** — Use GGUF for llama.cpp. Other engines may use different formats — record what you used.
 3. **Close other GPU workloads** — No games, no other inference servers, no video encoding.
 4. **Reboot before testing** — Eliminates memory fragmentation and background process noise.
 
+> **Why llama.cpp as baseline?** It runs on every platform, builds from source, and gives the most controlled measurement. If you're adding a new device, start with llama.cpp so we have an apples-to-apples comparison, then add other engines as supplementary rows.
+
 ## How to Run the Benchmark
 
-### Step 1: Build llama.cpp
+### For llama.cpp (Baseline)
+
+#### Step 1: Build llama.cpp
 
 ```bash
 git clone https://github.com/ggerganov/llama.cpp
@@ -56,7 +60,7 @@ cmake -B build -DGGML_HIP=ON
 cmake --build build --config Release -j$(nproc)
 ```
 
-### Step 2: Download a model
+#### Step 2: Download a model
 
 Download a GGUF model from Hugging Face. Example:
 ```bash
@@ -67,7 +71,7 @@ pip install huggingface-hub
 huggingface-cli download <repo-id> <filename>.gguf --local-dir models/
 ```
 
-### Step 3: Run llama-bench
+#### Step 3: Run llama-bench
 
 ```bash
 ./build/bin/llama-bench -m models/<your-model>.gguf -p 512 -n 128 -r 3
@@ -79,7 +83,7 @@ Flags explained:
 - `-n 128` — generation length (128 tokens output)
 - `-r 3` — repeat 3 times and average
 
-### Step 4: Record the output
+#### Step 4: Record the output
 
 The output looks something like this:
 ```
@@ -92,7 +96,7 @@ The output looks something like this:
 - **pp512** = prompt eval speed (tokens/sec)
 - **tg128** = generation speed (tokens/sec)
 
-### Step 5: Get your llama.cpp version
+#### Step 5: Get your llama.cpp version
 
 ```bash
 git log --oneline -1
@@ -100,7 +104,7 @@ git log --oneline -1
 
 This gives you something like `a1b2c3d some commit message` — record the hash (`a1b2c3d`).
 
-### Step 6: (Optional) Record power draw
+#### Step 6: (Optional) Record power draw
 
 During the benchmark, in another terminal:
 ```bash
@@ -111,6 +115,17 @@ nvidia-smi --query-gpu=power.draw --format=csv,noheader -l 1
 rocm-smi --showpower
 ```
 
+### For Other Engines (Ollama, vLLM, ExLlamaV2, LM Studio, MLX, etc.)
+
+We welcome benchmarks from any inference engine. The key requirements:
+
+1. **Record the engine name and version** — e.g., `ollama` version `0.6.2`, or `vllm` version `0.8.1`
+2. **Use the engine's own benchmarking method** — for Ollama, record the eval rates shown during generation; for vLLM, use its built-in benchmarking; etc.
+3. **Copy-paste the raw output** — we need terminal output as evidence, just like llama.cpp
+4. **Note any engine-specific settings** in the `notes` column (e.g., tensor parallelism, KV cache config)
+
+The CSV columns are the same for all engines. Fill in what you can, leave the rest empty.
+
 ---
 
 ## What We Need From You
@@ -120,14 +135,15 @@ rocm-smi --showpower
 | Device name | Yes | Your GPU or SoC name (e.g., RTX 4070 Ti) |
 | VRAM (GB) | Yes | `nvidia-smi` or system specs |
 | OS | Yes | Linux, macOS, or Windows |
-| llama.cpp version | Yes | `git log --oneline -1` |
+| Engine name | Yes | `llama.cpp`, `ollama`, `vllm`, etc. |
+| Engine version | Yes | `git log --oneline -1` or `ollama --version`, etc. |
 | Model name | Yes | Exact name from Hugging Face |
 | Quantization | Yes | From the GGUF filename (e.g., Q4_K_M) |
 | Prompt tokens | Yes | Your `-p` flag value (default: 512) |
 | Generation tokens | Yes | Your `-n` flag value (default: 128) |
-| Prompt eval t/s | Yes | The `pp` number from llama-bench |
-| Generation t/s | Yes | The `tg` number from llama-bench |
-| Terminal output | Yes | Copy-paste the full llama-bench output |
+| Prompt eval t/s | Yes | The `pp` number from llama-bench, or equivalent from your engine |
+| Generation t/s | Yes | The `tg` number from llama-bench, or equivalent from your engine |
+| Terminal output | Yes | Copy-paste the full benchmark output |
 | Batch size | Nice to have | Your `-b` flag value (default: 2048) |
 | GPU layers | Nice to have | Your `-ngl` flag value (-1 = all) |
 | Flash attention | Nice to have | yes or no |
@@ -135,10 +151,11 @@ rocm-smi --showpower
 
 ## What NOT to Submit
 
-- Results from Ollama, LM Studio, or other wrappers (they add overhead and aren't comparable)
-- Results without specifying the quantization
+- Results without specifying the engine and version
+- Results without specifying the quantization or model format
 - Results where other heavy GPU processes were running
 - Synthetic or estimated numbers
+- Results without raw terminal output as evidence
 
 ## Hardware We'd Love to See
 

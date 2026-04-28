@@ -2,7 +2,7 @@
 
 Reproducible local AI benchmarks across consumer GPUs and Apple Silicon.
 
-All data comes from real hardware testing on the [Tech-Practice](https://www.youtube.com/@tech-practice9805) YouTube channel using [llama.cpp](https://github.com/ggerganov/llama.cpp) compiled from source.
+Core data comes from real hardware testing on the [Tech-Practice](https://www.youtube.com/@tech-practice9805) YouTube channel using [llama.cpp](https://github.com/ggerganov/llama.cpp) compiled from source. Community contributions from other engines (Ollama, vLLM, ExLlamaV2, LM Studio, MLX, etc.) are also welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Quick Links
 
@@ -41,9 +41,9 @@ df[df["device"] == "RTX 5090"]
 
 ## Test Methodology
 
-All benchmarks follow this procedure to ensure reproducibility.
+All first-party benchmarks use llama.cpp compiled from source to ensure reproducibility. Community contributions may use other engines — see the `engine` column in the CSV.
 
-### Build
+### Build (llama.cpp)
 
 llama.cpp is compiled from source on each platform:
 
@@ -94,7 +94,7 @@ Two types of measurements are recorded:
 | `device` | Hardware name | RTX 5090 |
 | `vram_gb` | VRAM or unified memory in GB | 32 |
 | `os` | Operating system | Linux |
-| `engine` | Inference engine | llama.cpp |
+| `engine` | Inference engine | llama.cpp, ollama, vllm, exllamav2, lm-studio, mlx |
 | `engine_version` | Build hash or version tag | b5678 |
 | `model` | Model name and variant | Qwen3.6-635B-A3B |
 | `quantization` | Quantization method | Q4_KM |

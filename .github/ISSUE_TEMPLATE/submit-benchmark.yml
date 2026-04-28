@@ -1,5 +1,5 @@
 name: Submit Benchmark Result
-description: Submit your llama-bench results to be added to the database
+description: Submit your benchmark results to be added to the database
 title: "[Benchmark] {device} — {model}"
 labels: ["benchmark-submission"]
 body:
@@ -9,7 +9,7 @@ body:
         ## Submit Your Benchmark
         Fill out the form below. We'll verify and add your results to the database.
 
-        **Requirements:** Results must come from `llama-bench` (not Ollama, LM Studio, or other wrappers).
+        **Requirements:** Results must include raw terminal output from the benchmarking tool. llama.cpp (`llama-bench`) is the preferred baseline; other engines are welcome as supplementary data.
 
   - type: input
     id: device
@@ -40,12 +40,28 @@ body:
     validations:
       required: true
 
+  - type: dropdown
+    id: engine
+    attributes:
+      label: Inference Engine
+      description: "Which engine did you use?"
+      options:
+        - llama.cpp
+        - Ollama
+        - vLLM
+        - ExLlamaV2
+        - LM Studio
+        - MLX / mlx-lm
+        - Other (specify in notes)
+    validations:
+      required: true
+
   - type: input
     id: engine_version
     attributes:
-      label: llama.cpp Version
-      description: "Run: git log --oneline -1 in your llama.cpp directory"
-      placeholder: "e.g., b5678 or 2026-04-25"
+      label: Engine Version
+      description: "For llama.cpp: git log --oneline -1. For Ollama: ollama --version. For others: version string or commit hash."
+      placeholder: "e.g., b5678, 0.6.2, v0.8.1"
     validations:
       required: true
 
@@ -163,7 +179,7 @@ body:
     id: terminal_output
     attributes:
       label: Terminal Output
-      description: Paste your full llama-bench output here. This helps us verify the results.
+      description: Paste your full benchmark output here (llama-bench, ollama logs, vLLM output, etc.). This helps us verify the results.
       render: shell
       placeholder: |
         $ ./build/bin/llama-bench -m model.gguf -p 512 -n 128 -r 3
@@ -194,7 +210,7 @@ body:
     attributes:
       label: Checklist
       options:
-        - label: I used llama-bench (not Ollama, LM Studio, or another wrapper)
+        - label: I included raw terminal output from the benchmarking tool
           required: true
         - label: No other GPU-intensive workloads were running during the test
           required: true
