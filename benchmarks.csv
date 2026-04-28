@@ -1,17 +1,42 @@
 device,vram_gb,os,engine,engine_version,model,quantization,prompt_tokens,generation_tokens,prompt_eval_tps,generation_tps,batch_size,n_gpu_layers,flash_attention,power_draw_w,date_tested,video_url,notes
-RTX 5090,32,Linux,llama.cpp,,Qwen3.6-35B-A3B,Q4_KM,512,,7300,220,,,,,,https://www.youtube.com/watch?v=3vdM73WV7BI&t=314,Live chat generation speed
-RTX 5090,32,Linux,llama.cpp,,Qwen3.6-35B-A3B,Q4_KM,512,,7300,240,,,,,,https://www.youtube.com/watch?v=3vdM73WV7BI&t=290,llama-bench; generation speed increases for longer text
-RTX 4090,24,Linux,llama.cpp,,Qwen3.6-35B-A3B,Q4_KM,512,,6700,168,,,,,,https://www.youtube.com/watch?v=3vdM73WV7BI&t=203,Live chat generation speed
-RTX 4090,24,Linux,llama.cpp,,Qwen3.6-35B-A3B,Q4_KM,512,,6600,180,,,,,,https://www.youtube.com/watch?v=3vdM73WV7BI&t=303,llama-bench; prompt eval drops slightly for longer contexts
-RTX 3090,24,Linux,llama.cpp,,Qwen3.6-35B-A3B,Q4_KM,512,,3700,137,,,,,,https://www.youtube.com/watch?v=3vdM73WV7BI&t=203,Live chat generation speed
-RTX 3090,24,Linux,llama.cpp,,Qwen3.6-35B-A3B,Q4_KM,512,,3000,143,,,,,,https://www.youtube.com/watch?v=3vdM73WV7BI&t=315,llama-bench; prompt eval drops to ~3000 for longer contexts
-Mac M5 Max,128,macOS,llama.cpp,,Qwen3.6-35B-A3B,Q4_KM,512,,3000,95,,,,,,https://www.youtube.com/watch?v=3vdM73WV7BI&t=215,Live chat generation speed
-Mac M5 Max,128,macOS,llama.cpp,,Qwen3.6-35B-A3B,Q4_KM,512,,2000,84,,,,,,https://www.youtube.com/watch?v=3vdM73WV7BI&t=281,llama-bench; prompt eval drops to ~2000; generation drops to 81 for longer text
-RX 6700 XT,12,Linux,llama.cpp,,gemma-4-E4B-it,Q4_K_M,512,128,1395.55,,512,99,yes,155,2026-04-02,,llama-bench pp512
-RX 6700 XT,12,Linux,llama.cpp,,gemma-4-E4B-it,Q4_K_M,2048,128,1351.06,,2048,99,yes,155,2026-04-02,,llama-bench pp2048
-RX 6700 XT,12,Linux,llama.cpp,,gemma-4-E4B-it,Q4_K_M,8192,128,1280.26,,8192,99,yes,155,2026-04-02,,llama-bench pp8192
-RX 6700 XT,12,Linux,llama.cpp,,gemma-4-E4B-it,Q4_K_M,512,128,,67.75,512,99,yes,155,2026-04-02,,llama-bench tg128
-RX 6700 XT,12,Linux,llama.cpp,,gemma-4-E4B-it,Q4_K_M,512,512,,67.49,512,99,yes,155,2026-04-02,,llama-bench tg512
+RTX 3090,24,Linux,llama.cpp,19124078b,Qwen3.6-35B-A3B,Q4_K_M,512,,3078.87,,,99,yes,,,https://www.youtube.com/watch?v=3vdM73WV7BI,llama-bench pp512
+RTX 3090,24,Linux,llama.cpp,19124078b,Qwen3.6-35B-A3B,Q4_K_M,2048,,3063.62,,,99,yes,,,https://www.youtube.com/watch?v=3vdM73WV7BI,llama-bench pp2048
+RTX 3090,24,Linux,llama.cpp,19124078b,Qwen3.6-35B-A3B,Q4_K_M,8192,,2965.07,,,99,yes,,,https://www.youtube.com/watch?v=3vdM73WV7BI,llama-bench pp8192
+RTX 3090,24,Linux,llama.cpp,19124078b,Qwen3.6-35B-A3B,Q4_K_M,,128,,143.11,,99,yes,,,https://www.youtube.com/watch?v=3vdM73WV7BI,llama-bench tg128
+RTX 3090,24,Linux,llama.cpp,19124078b,Qwen3.6-35B-A3B,Q4_K_M,,512,,144.23,,99,yes,,,https://www.youtube.com/watch?v=3vdM73WV7BI,llama-bench tg512
+RTX 3090,24,Linux,llama.cpp,19124078b,Qwen3.6-35B-A3B,Q4_K_M,,2048,,143.92,,99,yes,,,https://www.youtube.com/watch?v=3vdM73WV7BI,llama-bench tg2048
+RTX 4090,24,Linux,llama.cpp,471540ae8,Qwen3.6-35B-A3B,Q4_K_M,512,,6748.09,,,99,yes,,,https://www.youtube.com/watch?v=3vdM73WV7BI,llama-bench pp512
+RTX 4090,24,Linux,llama.cpp,471540ae8,Qwen3.6-35B-A3B,Q4_K_M,2048,,6790.45,,,99,yes,,,https://www.youtube.com/watch?v=3vdM73WV7BI,llama-bench pp2048
+RTX 4090,24,Linux,llama.cpp,471540ae8,Qwen3.6-35B-A3B,Q4_K_M,8192,,6622.15,,,99,yes,,,https://www.youtube.com/watch?v=3vdM73WV7BI,llama-bench pp8192
+RTX 4090,24,Linux,llama.cpp,471540ae8,Qwen3.6-35B-A3B,Q4_K_M,,128,,180.94,,99,yes,,,https://www.youtube.com/watch?v=3vdM73WV7BI,llama-bench tg128
+RTX 4090,24,Linux,llama.cpp,471540ae8,Qwen3.6-35B-A3B,Q4_K_M,,512,,180.68,,99,yes,,,https://www.youtube.com/watch?v=3vdM73WV7BI,llama-bench tg512
+RTX 4090,24,Linux,llama.cpp,471540ae8,Qwen3.6-35B-A3B,Q4_K_M,,2048,,180.62,,99,yes,,,https://www.youtube.com/watch?v=3vdM73WV7BI,llama-bench tg2048
+RTX 5090,32,Linux,llama.cpp,19124078b,Qwen3.6-35B-A3B,Q4_K_M,512,,7430.73,,,99,yes,,,https://www.youtube.com/watch?v=3vdM73WV7BI,llama-bench pp512
+RTX 5090,32,Linux,llama.cpp,19124078b,Qwen3.6-35B-A3B,Q4_K_M,2048,,7388.25,,,99,yes,,,https://www.youtube.com/watch?v=3vdM73WV7BI,llama-bench pp2048
+RTX 5090,32,Linux,llama.cpp,19124078b,Qwen3.6-35B-A3B,Q4_K_M,8192,,7294.47,,,99,yes,,,https://www.youtube.com/watch?v=3vdM73WV7BI,llama-bench pp8192
+RTX 5090,32,Linux,llama.cpp,19124078b,Qwen3.6-35B-A3B,Q4_K_M,,128,,216.89,,99,yes,,,https://www.youtube.com/watch?v=3vdM73WV7BI,llama-bench tg128
+RTX 5090,32,Linux,llama.cpp,19124078b,Qwen3.6-35B-A3B,Q4_K_M,,512,,240.06,,99,yes,,,https://www.youtube.com/watch?v=3vdM73WV7BI,llama-bench tg512
+RTX 5090,32,Linux,llama.cpp,19124078b,Qwen3.6-35B-A3B,Q4_K_M,,2048,,240.34,,99,yes,,,https://www.youtube.com/watch?v=3vdM73WV7BI,llama-bench tg2048
+Mac M5 Max,128,macOS,llama.cpp,9e5647aff,Qwen3.6-35B-A3B,Q4_K_M,512,,3095.95,,,,yes,,,https://www.youtube.com/watch?v=3vdM73WV7BI,llama-bench pp512; threads=6
+Mac M5 Max,128,macOS,llama.cpp,9e5647aff,Qwen3.6-35B-A3B,Q4_K_M,2048,,2916.29,,,,yes,,,https://www.youtube.com/watch?v=3vdM73WV7BI,llama-bench pp2048; threads=6
+Mac M5 Max,128,macOS,llama.cpp,9e5647aff,Qwen3.6-35B-A3B,Q4_K_M,8192,,2036.23,,,,yes,,,https://www.youtube.com/watch?v=3vdM73WV7BI,llama-bench pp8192; threads=6
+Mac M5 Max,128,macOS,llama.cpp,9e5647aff,Qwen3.6-35B-A3B,Q4_K_M,,128,,84.87,,,yes,,,https://www.youtube.com/watch?v=3vdM73WV7BI,llama-bench tg128; threads=6
+Mac M5 Max,128,macOS,llama.cpp,9e5647aff,Qwen3.6-35B-A3B,Q4_K_M,,512,,84.08,,,yes,,,https://www.youtube.com/watch?v=3vdM73WV7BI,llama-bench tg512; threads=6
+Mac M5 Max,128,macOS,llama.cpp,9e5647aff,Qwen3.6-35B-A3B,Q4_K_M,,2048,,81.02,,,yes,,,https://www.youtube.com/watch?v=3vdM73WV7BI,llama-bench tg2048; threads=6
+RX 6700 XT,12,Linux,llama.cpp,7c7d6ce5c (8642),gemma-4-E4B-it,Q4_K_M,512,128,1395.55,,512,99,yes,155,2026-04-02,,llama-bench pp512
+RX 6700 XT,12,Linux,llama.cpp,7c7d6ce5c (8642),gemma-4-E4B-it,Q4_K_M,2048,128,1351.06,,2048,99,yes,155,2026-04-02,,llama-bench pp2048
+RX 6700 XT,12,Linux,llama.cpp,7c7d6ce5c (8642),gemma-4-E4B-it,Q4_K_M,8192,128,1280.26,,8192,99,yes,155,2026-04-02,,llama-bench pp8192
+RX 6700 XT,12,Linux,llama.cpp,7c7d6ce5c (8642),gemma-4-E4B-it,Q4_K_M,512,128,,67.75,512,99,yes,155,2026-04-02,,llama-bench tg128
+RX 6700 XT,12,Linux,llama.cpp,7c7d6ce5c (8642),gemma-4-E4B-it,Q4_K_M,512,512,,67.49,512,99,yes,155,2026-04-02,,llama-bench tg512
+RX 6700 XT,12,Linux,llama.cpp,7c7d6ce5c (8642),gemma-4-E4B-it,Q4_K_M,512,2048,,66.35,512,99,yes,155,2026-04-02,,llama-bench tg512
+RX 6700 XT,12,Linux,llama.cpp,e15efe007,Qwen3.5-9B,Q4_K_M,512,,829.46,,,99,no,,2026-04-02,,llama-bench pp512; no flash attention
+RX 6700 XT,12,Linux,llama.cpp,e15efe007,Qwen3.5-9B,Q4_K_M,,128,,46.01,,99,no,,2026-04-02,,llama-bench tg128; no flash attention
+RX 6700 XT,12,Linux,llama.cpp,e15efe007,Qwen3.5-9B,Q4_K_M,512,,848.4,,,99,yes,,2026-04-02,,llama-bench pp512
+RX 6700 XT,12,Linux,llama.cpp,e15efe007,Qwen3.5-9B,Q4_K_M,2048,,841.08,,,99,yes,,2026-04-02,,llama-bench pp2048
+RX 6700 XT,12,Linux,llama.cpp,e15efe007,Qwen3.5-9B,Q4_K_M,8192,,809.88,,,99,yes,,2026-04-02,,llama-bench pp8192
+RX 6700 XT,12,Linux,llama.cpp,e15efe007,Qwen3.5-9B,Q4_K_M,,128,,46.41,,99,yes,,2026-04-02,,llama-bench tg128
+RX 6700 XT,12,Linux,llama.cpp,e15efe007,Qwen3.5-9B,Q4_K_M,,512,,46.34,,99,yes,,2026-04-02,,llama-bench tg512
+RX 6700 XT,12,Linux,llama.cpp,e15efe007,Qwen3.5-9B,Q4_K_M,,2048,,46.14,,99,yes,,2026-04-02,,llama-bench tg2048
 RTX 3090,24,Linux,llama.cpp,b7ad48ebd,gemma-4-26B-A4B-it,Q4_K_M,512,,3992.24,,,99,yes,,,,llama-bench pp512
 RTX 3090,24,Linux,llama.cpp,b7ad48ebd,gemma-4-26B-A4B-it,Q4_K_M,2048,,4009.18,,,99,yes,,,,llama-bench pp2048
 RTX 3090,24,Linux,llama.cpp,b7ad48ebd,gemma-4-26B-A4B-it,Q4_K_M,8192,,3838.53,,,99,yes,,,,llama-bench pp8192
