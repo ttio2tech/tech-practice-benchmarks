@@ -1,0 +1,1984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tech-Practice Benchmarks — Local AI Performance Data</title>
+<meta name="description" content="Reproducible local AI benchmarks across RTX 5090, 4090, 3090 and Apple Silicon. Real hardware, real numbers, open data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+
+:root {
+  --bg-deep: #050508;
+  --bg-surface: #0a0a0f;
+  --bg-card: #0e0e15;
+  --bg-elevated: #14141e;
+  --border: #1a1a2a;
+  --border-bright: #2a2a40;
+  --text-primary: #e8e8f0;
+  --text-secondary: #8888a0;
+  --text-dim: #555570;
+  --accent-green: #00ff88;
+  --accent-green-dim: #00ff8833;
+  --accent-green-mid: #00ff8866;
+  --accent-cyan: #00d4ff;
+  --accent-orange: #ff8800;
+  --accent-red: #ff3355;
+  --accent-purple: #aa66ff;
+  --gpu-5090: #00ff88;
+  --gpu-4090: #00d4ff;
+  --gpu-3090: #ff8800;
+  --mac-m5: #aa66ff;
+  --font-mono: 'JetBrains Mono', 'IBM Plex Mono', monospace;
+  --font-display: 'Space Grotesk', sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--accent-green);
+  color: var(--bg-deep);
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px);
+  pointer-events: none;
+  z-index: 9999;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* ── HEADER ── */
+.header {
+  padding: 80px 0 60px;
+  position: relative;
+}
+
+.header::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent-green-dim), transparent);
+}
+
+.header-grid {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  gap: 40px;
+}
+
+.header-label {
+  font-size: 11px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--accent-green);
+  margin-bottom: 16px;
+  opacity: 0;
+  animation: fadeUp 0.6s ease forwards;
+}
+
+.header h1 {
+  font-family: var(--font-display);
+  font-size: clamp(32px, 5vw, 56px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -1px;
+  color: var(--text-primary);
+  opacity: 0;
+  animation: fadeUp 0.6s ease 0.1s forwards;
+}
+
+.header h1 span { color: var(--accent-green); }
+
+.header-sub {
+  font-size: 15px;
+  color: var(--text-secondary);
+  margin-top: 16px;
+  max-width: 560px;
+  font-weight: 300;
+  opacity: 0;
+  animation: fadeUp 0.6s ease 0.2s forwards;
+}
+
+.header-links {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+  opacity: 0;
+  animation: fadeUp 0.6s ease 0.3s forwards;
+}
+
+.header-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-primary);
+  text-decoration: none;
+  border: 1px solid var(--border-bright);
+  border-radius: 4px;
+  transition: all 0.2s;
+  letter-spacing: 0.5px;
+}
+
+.header-links a:hover {
+  border-color: var(--accent-green);
+  color: var(--accent-green);
+  box-shadow: 0 0 20px var(--accent-green-dim);
+}
+
+.header-links a svg { width: 14px; height: 14px; }
+
+.header-meta {
+  text-align: right;
+  padding-top: 40px;
+  opacity: 0;
+  animation: fadeUp 0.6s ease 0.3s forwards;
+}
+
+.meta-item { margin-bottom: 12px; }
+
+.meta-label {
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.meta-value {
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+/* ── HEADER TAGS ── */
+.header-tag-section {
+  margin-top: 20px;
+  opacity: 0;
+  animation: fadeUp 0.6s ease 0.35s forwards;
+}
+
+.header-tag-label {
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 8px;
+}
+
+.header-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.header-tags.collapsed .header-tag.overflow-tag { display: none; }
+
+.header-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 3px;
+  border: 1px solid var(--border-bright);
+  color: var(--text-secondary);
+  white-space: nowrap;
+  transition: border-color 0.2s, color 0.2s;
+  cursor: default;
+}
+
+.header-tag .tag-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.header-tag:hover {
+  border-color: var(--accent-green-mid);
+  color: var(--text-primary);
+}
+
+.tag-toggle {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 4px 10px;
+  border-radius: 3px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.5px;
+}
+
+.tag-toggle:hover {
+  border-color: var(--accent-green);
+  color: var(--accent-green);
+}
+
+/* ── LOADING ── */
+.loading-bar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--accent-green);
+  z-index: 10000;
+  transform-origin: left;
+  animation: loadPulse 1.5s ease-in-out infinite;
+  display: none;
+}
+
+.loading-bar.active { display: block; }
+
+@keyframes loadPulse {
+  0% { transform: scaleX(0); opacity: 1; }
+  50% { transform: scaleX(0.7); opacity: 1; }
+  100% { transform: scaleX(1); opacity: 0; }
+}
+
+.data-source-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-left: auto;
+}
+
+.data-source-tag .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-green);
+  animation: pulse 2s infinite;
+}
+
+.data-source-tag.fallback .dot { background: var(--accent-orange); }
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+/* ── STATS STRIP ── */
+.stats-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 64px;
+}
+
+.stat-card {
+  background: var(--bg-card);
+  padding: 28px 24px;
+  text-align: center;
+  position: relative;
+  opacity: 0;
+  animation: fadeUp 0.5s ease forwards;
+}
+
+.stat-card:nth-child(1) { animation-delay: 0.4s; }
+.stat-card:nth-child(2) { animation-delay: 0.5s; }
+.stat-card:nth-child(3) { animation-delay: 0.6s; }
+.stat-card:nth-child(4) { animation-delay: 0.7s; }
+
+.stat-number {
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: -1px;
+}
+
+.stat-card:nth-child(1) .stat-number { color: var(--gpu-5090); }
+.stat-card:nth-child(2) .stat-number { color: var(--gpu-4090); }
+.stat-card:nth-child(3) .stat-number { color: var(--gpu-3090); }
+.stat-card:nth-child(4) .stat-number { color: var(--mac-m5); }
+
+.stat-unit { font-size: 14px; font-weight: 400; opacity: 0.6; }
+
+.stat-label {
+  font-size: 11px;
+  color: var(--text-dim);
+  margin-top: 6px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+/* ── SECTION TITLES ── */
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 32px;
+  padding-top: 20px;
+}
+
+.section-title::before {
+  content: '';
+  width: 3px;
+  height: 20px;
+  background: var(--accent-green);
+  border-radius: 2px;
+}
+
+.section-title h2 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.section-title .tag {
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  border: 1px solid var(--border);
+  padding: 4px 10px;
+  border-radius: 3px;
+}
+
+/* ── CHARTS ── */
+.charts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-bottom: 64px;
+}
+
+.chart-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 32px;
+  position: relative;
+  overflow: hidden;
+}
+
+.chart-panel::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent-green-dim), transparent);
+}
+
+.chart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 28px;
+}
+
+.chart-title {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.chart-subtitle {
+  font-size: 11px;
+  color: var(--text-dim);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.bar-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: 120px 1fr 80px;
+  align-items: center;
+  gap: 16px;
+}
+
+.bar-device {
+  font-size: 12px;
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.bar-track {
+  height: 32px;
+  background: var(--bg-deep);
+  border-radius: 3px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  position: relative;
+  width: 0;
+  transition: width 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bar-fill::after {
+  content: '';
+  position: absolute;
+  right: 0; top: 0; bottom: 0;
+  width: 2px;
+  background: white;
+  opacity: 0.8;
+}
+
+.bar-fill.animate { width: var(--target-width); }
+
+.bar-fill::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%; right: 0; bottom: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+  animation: shimmer 3s infinite;
+}
+
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(200%); }
+}
+
+.bar-value {
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.device-5090 .bar-fill { background: linear-gradient(90deg, var(--gpu-5090), #00cc6a); }
+.device-5090 .bar-device, .device-5090 .bar-value { color: var(--gpu-5090); }
+.device-4090 .bar-fill { background: linear-gradient(90deg, var(--gpu-4090), #0099cc); }
+.device-4090 .bar-device, .device-4090 .bar-value { color: var(--gpu-4090); }
+.device-3090 .bar-fill { background: linear-gradient(90deg, var(--gpu-3090), #cc6600); }
+.device-3090 .bar-device, .device-3090 .bar-value { color: var(--gpu-3090); }
+.device-m5 .bar-fill { background: linear-gradient(90deg, var(--mac-m5), #7744cc); }
+.device-m5 .bar-device, .device-m5 .bar-value { color: var(--mac-m5); }
+
+.chart-controls {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.chart-controls select {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 6px 28px 6px 10px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  border-radius: 3px;
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' fill='%23555570' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  transition: border-color 0.2s;
+}
+
+.chart-controls select:focus {
+  outline: none;
+  border-color: var(--accent-green);
+}
+
+/* ── COMPARE SECTION ── */
+.compare-section {
+  margin-bottom: 64px;
+}
+
+.compare-picker {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+}
+
+.compare-picker label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  letter-spacing: 0.5px;
+}
+
+.compare-select {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  padding: 10px 36px 10px 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  border-radius: 4px;
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23555570' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  transition: border-color 0.2s;
+  font-weight: 500;
+}
+
+.compare-select:focus {
+  outline: none;
+  border-color: var(--accent-green);
+}
+
+.compare-vs {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-dim);
+}
+
+.compare-grid {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 0;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.compare-card {
+  background: var(--bg-card);
+  padding: 32px;
+}
+
+.compare-card.left { text-align: right; }
+.compare-card.right { text-align: left; }
+
+.compare-device-name {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.compare-device-spec {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-bottom: 24px;
+}
+
+.compare-metric {
+  margin-bottom: 20px;
+}
+
+.compare-metric-label {
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 4px;
+}
+
+.compare-metric-value {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -1px;
+}
+
+.compare-metric-unit {
+  font-size: 14px;
+  font-weight: 400;
+  opacity: 0.5;
+}
+
+.compare-divider {
+  background: var(--bg-elevated);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px;
+  gap: 20px;
+}
+
+.compare-diff {
+  text-align: center;
+}
+
+.compare-diff-label {
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 4px;
+}
+
+.compare-diff-value {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.compare-diff-value.faster { color: var(--accent-green); }
+.compare-diff-value.slower { color: var(--accent-red); }
+
+.compare-empty {
+  grid-column: 1 / -1;
+  background: var(--bg-card);
+  padding: 48px;
+  text-align: center;
+  color: var(--text-dim);
+  font-size: 13px;
+}
+
+/* ── DATA TABLE ── */
+.table-section {
+  margin-bottom: 64px;
+}
+
+.table-controls {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.search-input {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  padding: 9px 14px 9px 36px;
+  background-color: var(--bg-elevated);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='%238888a0' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 12px center;
+  border: 1px solid var(--border-bright);
+  color: var(--text-primary);
+  border-radius: 4px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  width: 280px;
+}
+
+.search-input::placeholder { color: var(--text-secondary); }
+
+.search-input:focus {
+  outline: none;
+  border-color: var(--accent-green);
+  box-shadow: 0 0 0 1px var(--accent-green-dim), 0 0 20px var(--accent-green-dim);
+}
+
+.filter-select {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 8px 32px 8px 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  border-radius: 4px;
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23555570' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  transition: border-color 0.2s;
+}
+
+.filter-select:hover { border-color: var(--border-bright); }
+.filter-select:focus { outline: none; border-color: var(--accent-green); }
+
+.table-count {
+  font-size: 11px;
+  color: var(--text-dim);
+  margin-left: auto;
+  letter-spacing: 0.5px;
+}
+
+.table-wrapper {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.data-table thead { background: var(--bg-elevated); }
+
+.data-table th {
+  padding: 14px 16px;
+  text-align: left;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+  transition: color 0.2s;
+  position: relative;
+}
+
+.data-table th:hover { color: var(--text-secondary); }
+
+.data-table th .sort-arrow {
+  margin-left: 4px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.data-table th.sorted .sort-arrow {
+  opacity: 1;
+  color: var(--accent-green);
+}
+
+.data-table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.data-table tbody tr { transition: background 0.15s; }
+.data-table tbody tr:hover { background: rgba(0, 255, 136, 0.03); }
+.data-table tbody tr:last-child td { border-bottom: none; }
+
+.data-table .highlight {
+  background: rgba(0, 255, 136, 0.08);
+  border-radius: 2px;
+  padding: 0 2px;
+}
+
+.device-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.device-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.device-dot.c-5090 { background: var(--gpu-5090); box-shadow: 0 0 6px var(--gpu-5090); }
+.device-dot.c-4090 { background: var(--gpu-4090); box-shadow: 0 0 6px var(--gpu-4090); }
+.device-dot.c-3090 { background: var(--gpu-3090); box-shadow: 0 0 6px var(--gpu-3090); }
+.device-dot.c-m5 { background: var(--mac-m5); box-shadow: 0 0 6px var(--mac-m5); }
+
+.type-tag {
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: 3px;
+  letter-spacing: 0.5px;
+  font-weight: 500;
+}
+
+.type-tag.tg { color: var(--accent-green); background: var(--accent-green-dim); }
+.type-tag.pp { color: var(--accent-cyan); background: rgba(0, 212, 255, 0.12); }
+
+.video-link {
+  color: var(--text-dim);
+  text-decoration: none;
+  font-size: 12px;
+  transition: color 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.video-link:hover { color: var(--accent-red); }
+
+.tps-value { font-weight: 600; }
+.tps-high { color: var(--accent-green); }
+.tps-mid { color: var(--accent-cyan); }
+.tps-low { color: var(--accent-orange); }
+
+.no-results {
+  text-align: center;
+  padding: 40px;
+  color: var(--text-dim);
+  font-size: 13px;
+}
+
+/* ── COMMAND SECTION ── */
+.command-section {
+  margin-bottom: 64px;
+}
+
+.command-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.command-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-elevated);
+}
+
+.command-tab {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 12px 20px;
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.5px;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+
+.command-tab:hover { color: var(--text-secondary); }
+
+.command-tab.active {
+  color: var(--accent-green);
+  border-bottom-color: var(--accent-green);
+}
+
+.command-content {
+  padding: 24px;
+}
+
+.command-pre {
+  background: var(--bg-deep);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 20px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--text-secondary);
+  overflow-x: auto;
+  position: relative;
+  white-space: pre;
+}
+
+.command-pre .cmd { color: var(--accent-green); }
+.command-pre .flag { color: var(--accent-cyan); }
+.command-pre .comment { color: var(--text-dim); font-style: italic; }
+.command-pre .value { color: var(--accent-orange); }
+
+.command-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.copy-btn {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 8px 18px;
+  border: 1px solid var(--border-bright);
+  background: transparent;
+  color: var(--text-primary);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  letter-spacing: 0.5px;
+}
+
+.copy-btn:hover {
+  border-color: var(--accent-green);
+  color: var(--accent-green);
+  box-shadow: 0 0 16px var(--accent-green-dim);
+}
+
+.copy-btn.copied {
+  border-color: var(--accent-green);
+  color: var(--accent-green);
+  background: var(--accent-green-dim);
+}
+
+.copy-btn svg { width: 14px; height: 14px; }
+
+.command-hint {
+  font-size: 11px;
+  color: var(--text-dim);
+  margin-top: 12px;
+  line-height: 1.6;
+}
+
+/* ── METHODOLOGY ── */
+.methodology {
+  margin-bottom: 64px;
+}
+
+.method-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.method-card {
+  background: var(--bg-card);
+  padding: 28px;
+}
+
+.method-card h3 {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.method-card h3 .num {
+  color: var(--accent-green);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid var(--accent-green-dim);
+  padding: 2px 6px;
+  border-radius: 3px;
+}
+
+.method-card p {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+.method-card code {
+  font-size: 11px;
+  background: var(--bg-deep);
+  padding: 2px 6px;
+  border-radius: 3px;
+  color: var(--accent-green);
+  border: 1px solid var(--border);
+}
+
+/* ── FOOTER ── */
+.footer {
+  padding: 40px 0;
+  border-top: 1px solid var(--border);
+}
+
+.footer-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.footer-text {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.footer-text a {
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.footer-text a:hover { color: var(--accent-green); }
+
+.footer-links {
+  display: flex;
+  gap: 20px;
+}
+
+.footer-links a {
+  font-size: 12px;
+  color: var(--text-dim);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.footer-links a:hover { color: var(--accent-green); }
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.fade-in.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+  .header-grid { grid-template-columns: 1fr; }
+  .header-meta { text-align: left; padding-top: 0; display: flex; gap: 24px; }
+  .charts-grid { grid-template-columns: 1fr; }
+  .stats-strip { grid-template-columns: repeat(2, 1fr); }
+  .method-grid { grid-template-columns: 1fr; }
+  .bar-row { grid-template-columns: 90px 1fr 60px; gap: 10px; }
+  .bar-device { font-size: 11px; }
+  .bar-track { height: 26px; }
+  .compare-grid { grid-template-columns: 1fr; }
+  .compare-card.left { text-align: left; }
+  .compare-divider { flex-direction: row; padding: 16px 24px; }
+  .search-input { width: 100%; }
+}
+
+@media (max-width: 600px) {
+  .container { padding: 0 16px; }
+  .header { padding: 48px 0 40px; }
+  .stats-strip { grid-template-columns: 1fr 1fr; }
+  .header-links { flex-direction: column; }
+  .header-links a { justify-content: center; }
+  .table-wrapper { overflow-x: auto; }
+  .data-table { min-width: 700px; }
+  .footer-inner { flex-direction: column; gap: 16px; }
+  .chart-panel { padding: 20px; }
+  .bar-row { grid-template-columns: 80px 1fr 55px; gap: 8px; }
+  .compare-picker { flex-direction: column; align-items: stretch; }
+  .compare-picker label { display: none; }
+  .compare-vs { text-align: center; }
+}
+
+.noise {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  pointer-events: none;
+  z-index: 9998;
+  opacity: 0.015;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 128px;
+}
+</style>
+</head>
+<body>
+
+<div class="loading-bar" id="loading-bar"></div>
+<div class="noise"></div>
+
+<!-- ── HEADER ── -->
+<header class="header">
+<div class="container">
+  <div class="header-grid">
+    <div>
+      <div class="header-label">Open Benchmark Database</div>
+      <h1>Tech-Practice<br><span>Benchmarks</span></h1>
+      <p class="header-sub">Reproducible local AI performance data across consumer GPUs and Apple Silicon. Real hardware, real numbers, open data.</p>
+      <div class="header-links">
+        <a href="https://github.com/ttio2tech/tech-practice-benchmarks" target="_blank" rel="noopener">
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+          Raw Data &amp; CSV
+        </a>
+        <a href="https://www.youtube.com/@tech-practice9805" target="_blank" rel="noopener">
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8.051 1.999h.089c.822.003 4.987.033 6.11.335a2.01 2.01 0 0 1 1.415 1.42c.101.38.172.883.22 1.402l.01.104.022.26.008.104c.065.914.073 1.77.074 1.957v.075c-.001.194-.01 1.108-.082 2.06l-.008.105-.009.104c-.05.572-.124 1.14-.235 1.558a2.007 2.007 0 0 1-1.415 1.42c-1.16.312-5.569.334-6.18.335h-.142c-.309 0-1.587-.006-2.927-.052l-.17-.006-.087-.004-.171-.007-.171-.007c-1.11-.049-2.167-.128-2.654-.26a2.007 2.007 0 0 1-1.415-1.419c-.111-.417-.185-.986-.235-1.558L.09 9.82l-.008-.104A31.4 31.4 0 0 1 0 7.68v-.123c.002-.215.01-.958.064-1.778l.007-.103.003-.052.008-.104.022-.26.01-.104c.048-.519.119-1.023.22-1.402a2.007 2.007 0 0 1 1.415-1.42c.487-.13 1.544-.21 2.654-.26l.17-.007.172-.006.086-.003.171-.007A99.788 99.788 0 0 1 7.858 2h.193zM6.4 5.209v4.818l4.157-2.408L6.4 5.209z"/></svg>
+          YouTube Channel
+        </a>
+      </div>
+      <div class="header-tag-section">
+        <div class="header-tag-label">Devices</div>
+        <div class="header-tags" id="header-devices"></div>
+      </div>
+      <div class="header-tag-section" style="animation-delay: 0.4s">
+        <div class="header-tag-label">Models</div>
+        <div class="header-tags" id="header-models"></div>
+      </div>
+    </div>
+    <div class="header-meta">
+      <div class="meta-item">
+        <div class="meta-label">Source</div>
+        <div id="data-source" class="data-source-tag"><span class="dot"></span> Loading...</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-label">Entries</div>
+        <div class="meta-value" id="total-entries">—</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-label">Devices</div>
+        <div class="meta-value" id="total-devices">—</div>
+      </div>
+    </div>
+  </div>
+</div>
+</header>
+
+<!-- ── STATS STRIP ── -->
+<section class="container">
+  <div class="stats-strip" id="stats-strip"></div>
+</section>
+
+<!-- ── CHARTS ── -->
+<section class="container">
+  <div class="charts-grid">
+    <div class="chart-panel fade-in">
+      <div class="chart-header">
+        <div class="chart-title">Generation Speed</div>
+        <div class="chart-subtitle">Tokens / Second</div>
+      </div>
+      <div class="chart-controls">
+        <select class="filter-select" id="gen-model-select"></select>
+        <select class="filter-select" id="gen-size-select"></select>
+      </div>
+      <div class="bar-chart" id="gen-chart"></div>
+    </div>
+    <div class="chart-panel fade-in">
+      <div class="chart-header">
+        <div class="chart-title">Prompt Evaluation</div>
+        <div class="chart-subtitle">Tokens / Second</div>
+      </div>
+      <div class="chart-controls">
+        <select class="filter-select" id="prompt-model-select"></select>
+        <select class="filter-select" id="prompt-size-select"></select>
+      </div>
+      <div class="bar-chart" id="prompt-chart"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── COMPARE ── -->
+<section class="container compare-section fade-in">
+  <div class="section-title">
+    <h2>Head-to-Head</h2>
+    <span class="tag">Compare</span>
+  </div>
+  <div class="compare-picker">
+    <select class="compare-select" id="compare-model"></select>
+    <select class="compare-select" id="compare-a"></select>
+    <span class="compare-vs">vs</span>
+    <select class="compare-select" id="compare-b"></select>
+  </div>
+  <div class="compare-grid" id="compare-grid">
+    <div class="compare-empty">Select two devices above to compare</div>
+  </div>
+</section>
+
+<!-- ── DATA TABLE ── -->
+<section class="container table-section fade-in">
+  <div class="section-title">
+    <h2>All Benchmark Data</h2>
+    <span class="tag" id="entry-count-tag">—</span>
+  </div>
+  <div class="table-controls">
+    <input type="text" class="search-input" id="search-input" placeholder="Search device, model, quant...">
+    <select class="filter-select" id="filter-device">
+      <option value="all">All Devices</option>
+    </select>
+    <select class="filter-select" id="filter-type">
+      <option value="all">All Tests</option>
+      <option value="pp">Prompt Eval (pp)</option>
+      <option value="tg">Generation (tg)</option>
+    </select>
+    <select class="filter-select" id="filter-model">
+      <option value="all">All Models</option>
+    </select>
+    <span class="table-count" id="table-count"></span>
+  </div>
+  <div class="table-wrapper">
+    <table class="data-table" id="benchmark-table">
+      <thead>
+        <tr>
+          <th data-col="device">Device <span class="sort-arrow">▲</span></th>
+          <th data-col="vram">VRAM <span class="sort-arrow">▲</span></th>
+          <th data-col="model">Model <span class="sort-arrow">▲</span></th>
+          <th data-col="test">Test <span class="sort-arrow">▲</span></th>
+          <th data-col="speed">Speed (t/s) <span class="sort-arrow">▲</span></th>
+          <th data-col="quant">Quant <span class="sort-arrow">▲</span></th>
+          <th data-col="engine">Engine <span class="sort-arrow">▲</span></th>
+          <th>Video</th>
+        </tr>
+      </thead>
+      <tbody id="table-body"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ── REPRODUCE COMMAND ── -->
+<section class="container command-section fade-in">
+  <div class="section-title">
+    <h2>Reproduce These Results</h2>
+    <span class="tag">Copy &amp; Run</span>
+  </div>
+  <div class="command-box">
+    <div class="command-tabs">
+      <button class="command-tab active" data-tab="nvidia">NVIDIA (CUDA)</button>
+      <button class="command-tab" data-tab="mac">macOS (Metal)</button>
+    </div>
+    <div class="command-content">
+      <pre class="command-pre" id="command-display"></pre>
+      <div class="command-actions">
+        <button class="copy-btn" id="copy-build" data-target="build">
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 010 1.5h-1.5a.25.25 0 00-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 00.25-.25v-1.5a.75.75 0 011.5 0v1.5A1.75 1.75 0 019.25 16h-7.5A1.75 1.75 0 010 14.25v-7.5z"/><path d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0114.25 11h-7.5A1.75 1.75 0 015 9.25v-7.5zm1.75-.25a.25.25 0 00-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 00.25-.25v-7.5a.25.25 0 00-.25-.25h-7.5z"/></svg>
+          Copy Build Command
+        </button>
+        <button class="copy-btn" id="copy-bench" data-target="bench">
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 010 1.5h-1.5a.25.25 0 00-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 00.25-.25v-1.5a.75.75 0 011.5 0v1.5A1.75 1.75 0 019.25 16h-7.5A1.75 1.75 0 010 14.25v-7.5z"/><path d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0114.25 11h-7.5A1.75 1.75 0 015 9.25v-7.5zm1.75-.25a.25.25 0 00-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 00.25-.25v-7.5a.25.25 0 00-.25-.25h-7.5z"/></svg>
+          Copy Benchmark Command
+        </button>
+      </div>
+      <div class="command-hint">Paste into your terminal. Requires cmake, git, and NVIDIA drivers (CUDA) or Xcode (Metal).</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── METHODOLOGY ── -->
+<section class="container methodology fade-in">
+  <div class="section-title">
+    <h2>Test Methodology</h2>
+    <span class="tag">Reproducible</span>
+  </div>
+  <div class="method-grid">
+    <div class="method-card">
+      <h3><span class="num">01</span> Build</h3>
+      <p>llama.cpp compiled from source with <code>GGML_CUDA=ON</code> for NVIDIA or <code>GGML_METAL=ON</code> for Apple Silicon. No wrappers, no Ollama — raw inference engine.</p>
+    </div>
+    <div class="method-card">
+      <h3><span class="num">02</span> Measure</h3>
+      <p>Two methods: live interactive chat for real-world feel, and <code>llama-bench</code> for formal measurement with 512 prompt tokens, 128 generation tokens, averaged over 3 runs.</p>
+    </div>
+    <div class="method-card">
+      <h3><span class="num">03</span> Reproduce</h3>
+      <p>All GGUF models, build commands, and test parameters are documented in the <a href="https://github.com/ttio2tech/tech-practice-benchmarks" style="color:var(--accent-green);text-decoration:none;">GitHub repo</a>. Community contributions via Pull Request.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer class="footer">
+<div class="container footer-inner">
+  <div class="footer-text">
+    Data by <a href="https://www.youtube.com/@tech-practice9805">Tech-Practice</a> · Licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+  </div>
+  <div class="footer-links">
+    <a href="https://github.com/ttio2tech/tech-practice-benchmarks">GitHub</a>
+    <a href="https://agireact.com">agireact.com</a>
+    <a href="https://github.com/ttio2tech/tech-practice-benchmarks/blob/main/CONTRIBUTING.md">Contribute</a>
+  </div>
+</div>
+</footer>
+
+<script>
+const CSV_URLS = [
+  'https://cdn.jsdelivr.net/gh/ttio2tech/tech-practice-benchmarks@main/benchmarks.csv',
+  'https://raw.githubusercontent.com/ttio2tech/tech-practice-benchmarks/main/benchmarks.csv',
+];
+
+const FALLBACK_DATA = [
+  { device: "RTX 5090", vram: 32, os: "Linux", engine: "llama.cpp", engine_version: "19124078b", model: "Qwen3.6-35B-A3B", quant: "Q4_K_M", test_type: "pp", test_size: "pp512", token_count: 512, speed: 7430.73, flash_attention: "yes", n_gpu_layers: 99, video: "https://www.youtube.com/watch?v=3vdM73WV7BI", notes: "llama-bench pp512" },
+  { device: "RTX 5090", vram: 32, os: "Linux", engine: "llama.cpp", engine_version: "19124078b", model: "Qwen3.6-35B-A3B", quant: "Q4_K_M", test_type: "tg", test_size: "tg128", token_count: 128, speed: 216.89, flash_attention: "yes", n_gpu_layers: 99, video: "https://www.youtube.com/watch?v=3vdM73WV7BI", notes: "llama-bench tg128" },
+  { device: "RTX 4090", vram: 24, os: "Linux", engine: "llama.cpp", engine_version: "471540ae8", model: "Qwen3.6-35B-A3B", quant: "Q4_K_M", test_type: "pp", test_size: "pp512", token_count: 512, speed: 6748.09, flash_attention: "yes", n_gpu_layers: 99, video: "https://www.youtube.com/watch?v=3vdM73WV7BI", notes: "llama-bench pp512" },
+  { device: "RTX 4090", vram: 24, os: "Linux", engine: "llama.cpp", engine_version: "471540ae8", model: "Qwen3.6-35B-A3B", quant: "Q4_K_M", test_type: "tg", test_size: "tg128", token_count: 128, speed: 180.94, flash_attention: "yes", n_gpu_layers: 99, video: "https://www.youtube.com/watch?v=3vdM73WV7BI", notes: "llama-bench tg128" },
+  { device: "RTX 3090", vram: 24, os: "Linux", engine: "llama.cpp", engine_version: "19124078b", model: "Qwen3.6-35B-A3B", quant: "Q4_K_M", test_type: "pp", test_size: "pp512", token_count: 512, speed: 3078.87, flash_attention: "yes", n_gpu_layers: 99, video: "https://www.youtube.com/watch?v=3vdM73WV7BI", notes: "llama-bench pp512" },
+  { device: "RTX 3090", vram: 24, os: "Linux", engine: "llama.cpp", engine_version: "19124078b", model: "Qwen3.6-35B-A3B", quant: "Q4_K_M", test_type: "tg", test_size: "tg128", token_count: 128, speed: 143.11, flash_attention: "yes", n_gpu_layers: 99, video: "https://www.youtube.com/watch?v=3vdM73WV7BI", notes: "llama-bench tg128" },
+  { device: "Mac M5 Max", vram: 128, os: "macOS", engine: "llama.cpp", engine_version: "9e5647aff", model: "Qwen3.6-35B-A3B", quant: "Q4_K_M", test_type: "pp", test_size: "pp512", token_count: 512, speed: 3095.95, flash_attention: "yes", n_gpu_layers: null, video: "https://www.youtube.com/watch?v=3vdM73WV7BI", notes: "llama-bench pp512; threads=6" },
+  { device: "Mac M5 Max", vram: 128, os: "macOS", engine: "llama.cpp", engine_version: "9e5647aff", model: "Qwen3.6-35B-A3B", quant: "Q4_K_M", test_type: "tg", test_size: "tg128", token_count: 128, speed: 84.87, flash_attention: "yes", n_gpu_layers: null, video: "https://www.youtube.com/watch?v=3vdM73WV7BI", notes: "llama-bench tg128; threads=6" },
+];
+
+const DEVICE_COLORS = {
+  "RTX 5090": { css: "5090", color: "#00ff88" },
+  "RTX 4090": { css: "4090", color: "#00d4ff" },
+  "RTX 3090": { css: "3090", color: "#ff8800" },
+  "Mac M5 Max": { css: "m5", color: "#aa66ff" },
+  "RX 6700 XT": { css: "rx6700", color: "#ff3355" },
+};
+
+const EXTRA_COLORS = [
+  { css: "extra1", color: "#ffdd00" },
+  { css: "extra2", color: "#00ffcc" },
+  { css: "extra3", color: "#ff66aa" },
+  { css: "extra4", color: "#88ccff" },
+  { css: "extra5", color: "#ddff00" },
+];
+
+let BENCHMARKS = [];
+let deviceOrder = [];
+let modelList = [];
+let currentSort = { col: null, asc: true };
+let filteredData = [];
+let searchQuery = '';
+
+// ── CSV PARSER ──
+function parseCSV(text) {
+  const lines = text.trim().split('\n');
+  if (lines.length < 2) return [];
+  const headers = lines[0].split(',');
+  return lines.slice(1).filter(line => line.trim()).map(line => {
+    const vals = line.split(',');
+    const row = {};
+    headers.forEach((h, i) => row[h.trim()] = (vals[i] || '').trim());
+    return row;
+  });
+}
+
+function csvRowToBenchmark(row) {
+  const pp = parseFloat(row.prompt_eval_tps);
+  const tg = parseFloat(row.generation_tps);
+  const isPP = pp > 0 && !isNaN(pp);
+  const isTG = tg > 0 && !isNaN(tg);
+  if (!isPP && !isTG) return null;
+
+  const test_type = isPP ? 'pp' : 'tg';
+  const speed = isPP ? pp : tg;
+  const token_count = isPP
+    ? (parseInt(row.prompt_tokens) || 512)
+    : (parseInt(row.generation_tokens) || 128);
+  const test_size = test_type + token_count;
+
+  return {
+    device: row.device || '',
+    vram: parseInt(row.vram_gb) || 0,
+    os: row.os || '',
+    engine: row.engine || 'llama.cpp',
+    engine_version: row.engine_version || '',
+    model: row.model || '',
+    quant: row.quantization || '',
+    test_type,
+    test_size,
+    token_count,
+    speed,
+    flash_attention: row.flash_attention || '',
+    n_gpu_layers: parseInt(row.n_gpu_layers) || null,
+    video: row.video_url || '',
+    notes: row.notes || '',
+  };
+}
+
+// ── DATA LOADING ──
+async function loadData() {
+  const loader = document.getElementById('loading-bar');
+  loader.classList.add('active');
+
+  let loaded = false;
+  for (const url of CSV_URLS) {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) continue;
+      const text = await res.text();
+      const rows = parseCSV(text);
+      BENCHMARKS = rows.map(csvRowToBenchmark).filter(b => b && b.device && b.speed > 0);
+      if (BENCHMARKS.length > 0) {
+        setDataSource(url.includes('jsdelivr') ? 'cdn' : 'live');
+        loaded = true;
+        break;
+      }
+    } catch (e) { /* try next */ }
+  }
+
+  if (!loaded) {
+    BENCHMARKS = [...FALLBACK_DATA];
+    setDataSource('fallback');
+  }
+
+  loader.classList.remove('active');
+  buildDeviceOrder();
+  initializeUI();
+}
+
+function setDataSource(mode) {
+  const el = document.getElementById('data-source');
+  if (mode === 'cdn') {
+    el.className = 'data-source-tag';
+    el.innerHTML = '<span class="dot"></span> Live via CDN';
+  } else if (mode === 'live') {
+    el.className = 'data-source-tag';
+    el.innerHTML = '<span class="dot"></span> Live from GitHub';
+  } else {
+    el.className = 'data-source-tag fallback';
+    el.innerHTML = '<span class="dot"></span> Cached Data';
+  }
+}
+
+function buildDeviceOrder() {
+  const known = ["RTX 5090", "RTX 4090", "RTX 3090", "Mac M5 Max", "RX 6700 XT"];
+  const devices = [...new Set(BENCHMARKS.map(b => b.device))];
+  deviceOrder = known.filter(d => devices.includes(d));
+  devices.forEach(d => { if (!deviceOrder.includes(d)) deviceOrder.push(d); });
+  modelList = [...new Set(BENCHMARKS.map(b => b.model))].sort();
+
+  let extraIdx = 0;
+  deviceOrder.forEach(d => {
+    if (!DEVICE_COLORS[d] && extraIdx < EXTRA_COLORS.length) {
+      DEVICE_COLORS[d] = EXTRA_COLORS[extraIdx++];
+    }
+  });
+}
+
+function getDeviceCSS(device) {
+  return DEVICE_COLORS[device]?.css || 'extra1';
+}
+
+function getDeviceColor(device) {
+  return DEVICE_COLORS[device]?.color || '#888888';
+}
+
+// ── INITIALIZE UI ──
+function initializeUI() {
+  document.getElementById('total-entries').textContent = BENCHMARKS.length;
+  document.getElementById('total-devices').textContent = deviceOrder.length;
+
+  buildHeaderTags();
+  buildStatsStrip();
+  buildFilterDropdowns();
+  buildChartControls();
+  buildCompareDropdowns();
+  filteredData = [...BENCHMARKS];
+  renderTable(filteredData);
+  updateTableCount();
+  renderCommand('nvidia');
+  initScrollObserver();
+}
+
+// ── HEADER TAGS ──
+function buildHeaderTags() {
+  const COLLAPSE_THRESHOLD = 4;
+
+  function buildTagList(container, items, renderTag) {
+    const overflow = items.length > COLLAPSE_THRESHOLD;
+    container.innerHTML = items.map((item, i) => {
+      const extra = overflow && i >= COLLAPSE_THRESHOLD ? ' overflow-tag' : '';
+      return renderTag(item, extra);
+    }).join('');
+
+    if (overflow) {
+      const hidden = items.length - COLLAPSE_THRESHOLD;
+      container.classList.add('collapsed');
+      const btn = document.createElement('button');
+      btn.className = 'tag-toggle';
+      btn.textContent = `+${hidden} more`;
+      btn.onclick = function() {
+        container.classList.toggle('collapsed');
+        this.textContent = container.classList.contains('collapsed') ? `+${hidden} more` : 'Show less';
+      };
+      container.appendChild(btn);
+    }
+  }
+
+  buildTagList(
+    document.getElementById('header-devices'),
+    deviceOrder,
+    (d, extra) => {
+      const color = getDeviceColor(d);
+      const vram = BENCHMARKS.find(b => b.device === d)?.vram || '?';
+      return `<span class="header-tag${extra}"><span class="tag-dot" style="background:${color};box-shadow:0 0 4px ${color}"></span>${d} <span style="color:var(--text-dim)">${vram}GB</span></span>`;
+    }
+  );
+
+  buildTagList(
+    document.getElementById('header-models'),
+    modelList,
+    (m, extra) => {
+      const deviceCount = new Set(BENCHMARKS.filter(b => b.model === m).map(b => b.device)).size;
+      return `<span class="header-tag${extra}">${m} <span style="color:var(--text-dim)">${deviceCount}dev</span></span>`;
+    }
+  );
+}
+
+// ── DYNAMIC STATS ──
+function buildStatsStrip() {
+  const strip = document.getElementById('stats-strip');
+  strip.innerHTML = deviceOrder.map((device, i) => {
+    const best = BENCHMARKS.filter(b => b.device === device && b.test_type === 'tg')
+      .reduce((max, b) => b.speed > max ? b.speed : max, 0);
+    const color = getDeviceColor(device);
+    const shortName = device.replace('Mac ', '');
+    return `
+      <div class="stat-card" style="animation-delay: ${0.4 + i * 0.1}s">
+        <div class="stat-number" style="color: ${color}">${best.toFixed(1)} <span class="stat-unit">t/s</span></div>
+        <div class="stat-label">${shortName} Peak Gen</div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ── FILTER DROPDOWNS (dynamic from data) ──
+function buildFilterDropdowns() {
+  const deviceSelect = document.getElementById('filter-device');
+  const modelSelect = document.getElementById('filter-model');
+
+  deviceOrder.forEach(d => {
+    const opt = document.createElement('option');
+    opt.value = d; opt.textContent = d;
+    deviceSelect.appendChild(opt);
+  });
+
+  modelList.forEach(m => {
+    const opt = document.createElement('option');
+    opt.value = m; opt.textContent = m;
+    modelSelect.appendChild(opt);
+  });
+}
+
+// ── BAR CHARTS ──
+function populateSelect(selectId, options, selected) {
+  const sel = document.getElementById(selectId);
+  sel.innerHTML = '';
+  options.forEach(val => {
+    const opt = document.createElement('option');
+    opt.value = val; opt.textContent = val;
+    if (val === selected) opt.selected = true;
+    sel.appendChild(opt);
+  });
+}
+
+function buildChartControls() {
+  const ppSizes = [...new Set(BENCHMARKS.filter(b => b.test_type === 'pp').map(b => b.test_size))].sort((a, b) => parseInt(a.slice(2)) - parseInt(b.slice(2)));
+  const tgSizes = [...new Set(BENCHMARKS.filter(b => b.test_type === 'tg').map(b => b.test_size))].sort((a, b) => parseInt(a.slice(2)) - parseInt(b.slice(2)));
+
+  const defaultModel = modelList[0] || '';
+  const defaultPP = ppSizes.includes('pp512') ? 'pp512' : (ppSizes[0] || '');
+  const defaultTG = tgSizes.includes('tg128') ? 'tg128' : (tgSizes[0] || '');
+
+  populateSelect('gen-model-select', modelList, defaultModel);
+  populateSelect('gen-size-select', tgSizes, defaultTG);
+  populateSelect('prompt-model-select', modelList, defaultModel);
+  populateSelect('prompt-size-select', ppSizes, defaultPP);
+
+  renderBarChart('gen-chart', 'tg', defaultModel, defaultTG);
+  renderBarChart('prompt-chart', 'pp', defaultModel, defaultPP);
+
+  document.getElementById('gen-model-select').addEventListener('change', () => updateChart('gen'));
+  document.getElementById('gen-size-select').addEventListener('change', () => updateChart('gen'));
+  document.getElementById('prompt-model-select').addEventListener('change', () => updateChart('prompt'));
+  document.getElementById('prompt-size-select').addEventListener('change', () => updateChart('prompt'));
+}
+
+function updateChart(chart) {
+  if (chart === 'gen') {
+    const model = document.getElementById('gen-model-select').value;
+    const size = document.getElementById('gen-size-select').value;
+    renderBarChart('gen-chart', 'tg', model, size);
+  } else {
+    const model = document.getElementById('prompt-model-select').value;
+    const size = document.getElementById('prompt-size-select').value;
+    renderBarChart('prompt-chart', 'pp', model, size);
+  }
+}
+
+function renderBarChart(containerId, testType, model, testSize) {
+  const container = document.getElementById(containerId);
+  const filtered = BENCHMARKS.filter(b =>
+    b.test_type === testType && b.model === model && b.test_size === testSize
+  );
+
+  if (filtered.length === 0) {
+    container.innerHTML = '<div style="color:var(--text-dim);font-size:13px;padding:20px 0;">No data for this combination</div>';
+    return;
+  }
+
+  const maxVal = Math.max(...filtered.map(b => b.speed));
+
+  container.innerHTML = deviceOrder.map(device => {
+    const entry = filtered.find(b => b.device === device);
+    if (!entry) return '';
+    const val = entry.speed;
+    const pct = (val / maxVal * 92) + 4;
+    const color = getDeviceColor(device);
+    return `
+      <div class="bar-row">
+        <div class="bar-device" style="color:${color}">${device}</div>
+        <div class="bar-track">
+          <div class="bar-fill" style="--target-width:${pct}%;background:linear-gradient(90deg,${color},${color}88)"></div>
+        </div>
+        <div class="bar-value" style="color:${color}">${val.toLocaleString(undefined, {maximumFractionDigits: 1})}</div>
+      </div>
+    `;
+  }).join('');
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      container.querySelectorAll('.bar-fill').forEach(el => el.classList.add('animate'));
+    });
+  });
+}
+
+// ── COMPARE ──
+function buildCompareDropdowns() {
+  const modelSel = document.getElementById('compare-model');
+  modelSel.innerHTML = '';
+  modelList.forEach(m => {
+    const opt = document.createElement('option');
+    opt.value = m; opt.textContent = m;
+    modelSel.appendChild(opt);
+  });
+
+  populateCompareDevices();
+  renderComparison();
+
+  modelSel.addEventListener('change', () => {
+    populateCompareDevices();
+    renderComparison();
+  });
+  document.getElementById('compare-a').addEventListener('change', renderComparison);
+  document.getElementById('compare-b').addEventListener('change', renderComparison);
+}
+
+function populateCompareDevices() {
+  const model = document.getElementById('compare-model').value;
+  const devicesWithData = deviceOrder.filter(d =>
+    BENCHMARKS.some(b => b.device === d && b.model === model)
+  );
+
+  ['compare-a', 'compare-b'].forEach((id, idx) => {
+    const select = document.getElementById(id);
+    const prevVal = select.value;
+    select.innerHTML = '';
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = idx === 0 ? 'Select Device A' : 'Select Device B';
+    select.appendChild(placeholder);
+    devicesWithData.forEach(d => {
+      const opt = document.createElement('option');
+      opt.value = d;
+      opt.textContent = `${d} (${BENCHMARKS.find(b => b.device === d)?.vram || '?'} GB)`;
+      select.appendChild(opt);
+    });
+    if (devicesWithData.includes(prevVal)) {
+      select.value = prevVal;
+    } else if (devicesWithData.length > idx) {
+      select.value = devicesWithData[idx] || '';
+    }
+  });
+}
+
+function findSpeed(device, model, testType, preferredSize) {
+  let entry = BENCHMARKS.find(b => b.device === device && b.model === model && b.test_size === preferredSize);
+  if (!entry) entry = BENCHMARKS.filter(b => b.device === device && b.model === model && b.test_type === testType).sort((a, b) => a.token_count - b.token_count)[0];
+  return entry ? entry.speed : 0;
+}
+
+function renderComparison() {
+  const model = document.getElementById('compare-model').value;
+  const a = document.getElementById('compare-a').value;
+  const b = document.getElementById('compare-b').value;
+  const grid = document.getElementById('compare-grid');
+
+  if (!a || !b || a === b) {
+    grid.innerHTML = '<div class="compare-empty">Select two different devices above to compare</div>';
+    return;
+  }
+
+  const genA = findSpeed(a, model, 'tg', 'tg128');
+  const ppA = findSpeed(a, model, 'pp', 'pp512');
+  const genB = findSpeed(b, model, 'tg', 'tg128');
+  const ppB = findSpeed(b, model, 'pp', 'pp512');
+  const entryA = BENCHMARKS.find(e => e.device === a && e.model === model);
+  const entryB = BENCHMARKS.find(e => e.device === b && e.model === model);
+
+  if (!entryA || !entryB) {
+    grid.innerHTML = '<div class="compare-empty">No data for this model on one of the selected devices</div>';
+    return;
+  }
+
+  const colorA = getDeviceColor(a);
+  const colorB = getDeviceColor(b);
+
+  const genDiff = genB > 0 ? ((genA / genB - 1) * 100).toFixed(0) : '—';
+  const promptDiff = ppB > 0 ? ((ppA / ppB - 1) * 100).toFixed(0) : '—';
+
+  const fmtSpeed = v => v > 0 ? v.toLocaleString(undefined, {maximumFractionDigits: 1}) : '—';
+
+  grid.innerHTML = `
+    <div class="compare-card left">
+      <div class="compare-device-name" style="color:${colorA}">${a}</div>
+      <div class="compare-device-spec">${entryA.vram} GB · ${entryA.os} · ${entryA.quant}</div>
+      <div class="compare-metric">
+        <div class="compare-metric-label">Generation</div>
+        <div class="compare-metric-value" style="color:${colorA}">${fmtSpeed(genA)} <span class="compare-metric-unit">t/s</span></div>
+      </div>
+      <div class="compare-metric">
+        <div class="compare-metric-label">Prompt Eval</div>
+        <div class="compare-metric-value" style="color:${colorA}">${fmtSpeed(ppA)} <span class="compare-metric-unit">t/s</span></div>
+      </div>
+    </div>
+    <div class="compare-divider">
+      <div class="compare-diff">
+        <div class="compare-diff-label">Gen</div>
+        <div class="compare-diff-value ${genDiff !== '—' && Number(genDiff) >= 0 ? 'faster' : 'slower'}">${genDiff !== '—' ? (Number(genDiff) >= 0 ? '+' : '') + genDiff + '%' : '—'}</div>
+      </div>
+      <div class="compare-diff">
+        <div class="compare-diff-label">Prompt</div>
+        <div class="compare-diff-value ${promptDiff !== '—' && Number(promptDiff) >= 0 ? 'faster' : 'slower'}">${promptDiff !== '—' ? (Number(promptDiff) >= 0 ? '+' : '') + promptDiff + '%' : '—'}</div>
+      </div>
+    </div>
+    <div class="compare-card right">
+      <div class="compare-device-name" style="color:${colorB}">${b}</div>
+      <div class="compare-device-spec">${entryB.vram} GB · ${entryB.os} · ${entryB.quant}</div>
+      <div class="compare-metric">
+        <div class="compare-metric-label">Generation</div>
+        <div class="compare-metric-value" style="color:${colorB}">${fmtSpeed(genB)} <span class="compare-metric-unit">t/s</span></div>
+      </div>
+      <div class="compare-metric">
+        <div class="compare-metric-label">Prompt Eval</div>
+        <div class="compare-metric-value" style="color:${colorB}">${fmtSpeed(ppB)} <span class="compare-metric-unit">t/s</span></div>
+      </div>
+    </div>
+  `;
+}
+
+// ── DATA TABLE ──
+function tpsClass(val, testType) {
+  if (testType === 'tg') {
+    if (val >= 200) return 'tps-high';
+    if (val >= 100) return 'tps-mid';
+    return 'tps-low';
+  }
+  if (val >= 6000) return 'tps-high';
+  if (val >= 2000) return 'tps-mid';
+  return 'tps-low';
+}
+
+function escapeHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function highlightMatch(text, query) {
+  if (!query) return escapeHtml(text);
+  const escaped = escapeHtml(text);
+  const q = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return escaped.replace(new RegExp(`(${q})`, 'gi'), '<span class="highlight">$1</span>');
+}
+
+function renderTable(data) {
+  const tbody = document.getElementById('table-body');
+  if (data.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="8" class="no-results">No matching benchmarks found</td></tr>';
+    return;
+  }
+  const q = searchQuery;
+  tbody.innerHTML = data.map(b => {
+    const color = getDeviceColor(b.device);
+    const testLabel = b.test_size;
+    return `
+    <tr>
+      <td><span class="device-badge"><span class="device-dot" style="background:${color};box-shadow:0 0 6px ${color}"></span>${highlightMatch(b.device, q)}</span></td>
+      <td>${b.vram} GB</td>
+      <td>${highlightMatch(b.model, q)}</td>
+      <td><span class="type-tag ${b.test_type}">${testLabel}</span></td>
+      <td><span class="tps-value ${tpsClass(b.speed, b.test_type)}">${b.speed.toLocaleString(undefined, {maximumFractionDigits: 2})}</span></td>
+      <td>${highlightMatch(b.quant, q)}</td>
+      <td style="color:var(--text-dim)">${escapeHtml(b.engine)}</td>
+      <td>${b.video ? `<a class="video-link" href="${escapeHtml(b.video)}" target="_blank" rel="noopener"><svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M8.051 1.999h.089c.822.003 4.987.033 6.11.335a2.01 2.01 0 0 1 1.415 1.42c.101.38.172.883.22 1.402l.01.104.022.26.008.104c.065.914.073 1.77.074 1.957v.075c-.001.194-.01 1.108-.082 2.06l-.008.105-.009.104c-.05.572-.124 1.14-.235 1.558a2.007 2.007 0 0 1-1.415 1.42c-1.16.312-5.569.334-6.18.335h-.142c-.309 0-1.587-.006-2.927-.052l-.17-.006-.087-.004-.171-.007-.171-.007c-1.11-.049-2.167-.128-2.654-.26a2.007 2.007 0 0 1-1.415-1.419c-.111-.417-.185-.986-.235-1.558L.09 9.82l-.008-.104A31.4 31.4 0 0 1 0 7.68v-.123c.002-.215.01-.958.064-1.778l.007-.103.003-.052.008-.104.022-.26.01-.104c.048-.519.119-1.023.22-1.402a2.007 2.007 0 0 1 1.415-1.42c.487-.13 1.544-.21 2.654-.26l.17-.007.172-.006.086-.003.171-.007A99.788 99.788 0 0 1 7.858 2h.193zM6.4 5.209v4.818l4.157-2.408L6.4 5.209z"/></svg> Watch</a>` : '—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+function updateTableCount() {
+  document.getElementById('table-count').textContent = `${filteredData.length} of ${BENCHMARKS.length}`;
+  document.getElementById('entry-count-tag').textContent = `${filteredData.length} entries`;
+}
+
+function applyFilters() {
+  const deviceFilter = document.getElementById('filter-device').value;
+  const typeFilter = document.getElementById('filter-type').value;
+  const modelFilter = document.getElementById('filter-model').value;
+  const q = searchQuery.toLowerCase();
+
+  filteredData = BENCHMARKS.filter(b => {
+    if (deviceFilter !== 'all' && b.device !== deviceFilter) return false;
+    if (typeFilter !== 'all' && b.test_type !== typeFilter) return false;
+    if (modelFilter !== 'all' && b.model !== modelFilter) return false;
+    if (q) {
+      const haystack = `${b.device} ${b.model} ${b.quant} ${b.engine} ${b.os} ${b.test_size} ${b.notes}`.toLowerCase();
+      if (!haystack.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (currentSort.col) sortData(currentSort.col, false);
+  renderTable(filteredData);
+  updateTableCount();
+}
+
+function sortData(col, toggle = true) {
+  if (toggle) {
+    if (currentSort.col === col) currentSort.asc = !currentSort.asc;
+    else { currentSort.col = col; currentSort.asc = true; }
+  }
+
+  const sortMap = {
+    device: b => deviceOrder.indexOf(b.device),
+    vram: b => b.vram,
+    model: b => b.model,
+    test: b => b.test_type + String(b.token_count).padStart(6, '0'),
+    speed: b => b.speed,
+    quant: b => b.quant,
+    engine: b => b.engine
+  };
+
+  const fn = sortMap[col];
+  if (!fn) return;
+
+  filteredData.sort((a, b) => {
+    const va = fn(a), vb = fn(b);
+    if (va < vb) return currentSort.asc ? -1 : 1;
+    if (va > vb) return currentSort.asc ? 1 : -1;
+    return 0;
+  });
+
+  document.querySelectorAll('.data-table th').forEach(th => {
+    th.classList.remove('sorted');
+    const arrow = th.querySelector('.sort-arrow');
+    if (arrow) arrow.textContent = '▲';
+  });
+
+  const activeTh = document.querySelector(`th[data-col="${col}"]`);
+  if (activeTh) {
+    activeTh.classList.add('sorted');
+    const arrow = activeTh.querySelector('.sort-arrow');
+    if (arrow) arrow.textContent = currentSort.asc ? '▲' : '▼';
+  }
+}
+
+document.querySelectorAll('.data-table th[data-col]').forEach(th => {
+  th.addEventListener('click', () => {
+    sortData(th.dataset.col);
+    renderTable(filteredData);
+  });
+});
+
+document.getElementById('filter-device').addEventListener('change', applyFilters);
+document.getElementById('filter-type').addEventListener('change', applyFilters);
+document.getElementById('filter-model').addEventListener('change', applyFilters);
+
+let searchTimeout;
+document.getElementById('search-input').addEventListener('input', (e) => {
+  clearTimeout(searchTimeout);
+  searchTimeout = setTimeout(() => {
+    searchQuery = e.target.value;
+    applyFilters();
+  }, 150);
+});
+
+// ── REPRODUCE COMMAND ──
+const COMMANDS = {
+  nvidia: {
+    build: `git clone https://github.com/ggerganov/llama.cpp\ncd llama.cpp\ncmake -B build -DGGML_CUDA=ON\ncmake --build build --config Release -j$(nproc)`,
+    bench: `./build/bin/llama-bench -m model.gguf -p 512 -n 128 -r 3`,
+    display: `<span class="comment"># Clone and build llama.cpp with CUDA</span>\n<span class="cmd">git clone</span> https://github.com/ggerganov/llama.cpp\n<span class="cmd">cd</span> llama.cpp\n<span class="cmd">cmake</span> <span class="flag">-B</span> build <span class="flag">-DGGML_CUDA=ON</span>\n<span class="cmd">cmake</span> <span class="flag">--build</span> build <span class="flag">--config</span> Release <span class="flag">-j</span><span class="value">$(nproc)</span>\n\n<span class="comment"># Run benchmark (replace model.gguf with your model path)</span>\n<span class="cmd">./build/bin/llama-bench</span> <span class="flag">-m</span> <span class="value">model.gguf</span> <span class="flag">-p</span> <span class="value">512</span> <span class="flag">-n</span> <span class="value">128</span> <span class="flag">-r</span> <span class="value">3</span>`
+  },
+  mac: {
+    build: `git clone https://github.com/ggerganov/llama.cpp\ncd llama.cpp\ncmake -B build -DGGML_METAL=ON\ncmake --build build --config Release -j$(sysctl -n hw.ncpu)`,
+    bench: `./build/bin/llama-bench -m model.gguf -p 512 -n 128 -r 3`,
+    display: `<span class="comment"># Clone and build llama.cpp with Metal</span>\n<span class="cmd">git clone</span> https://github.com/ggerganov/llama.cpp\n<span class="cmd">cd</span> llama.cpp\n<span class="cmd">cmake</span> <span class="flag">-B</span> build <span class="flag">-DGGML_METAL=ON</span>\n<span class="cmd">cmake</span> <span class="flag">--build</span> build <span class="flag">--config</span> Release <span class="flag">-j</span><span class="value">$(sysctl -n hw.ncpu)</span>\n\n<span class="comment"># Run benchmark (replace model.gguf with your model path)</span>\n<span class="cmd">./build/bin/llama-bench</span> <span class="flag">-m</span> <span class="value">model.gguf</span> <span class="flag">-p</span> <span class="value">512</span> <span class="flag">-n</span> <span class="value">128</span> <span class="flag">-r</span> <span class="value">3</span>`
+  }
+};
+
+let currentTab = 'nvidia';
+
+function renderCommand(tab) {
+  currentTab = tab;
+  document.getElementById('command-display').innerHTML = COMMANDS[tab].display;
+}
+
+document.querySelectorAll('.command-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.command-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    renderCommand(tab.dataset.tab);
+  });
+});
+
+function copyToClipboard(text, btn) {
+  navigator.clipboard.writeText(text).then(() => {
+    btn.classList.add('copied');
+    const original = btn.innerHTML;
+    btn.innerHTML = `<svg viewBox="0 0 16 16" fill="currentColor" width="14" height="14"><path d="M13.78 4.22a.75.75 0 010 1.06l-7.25 7.25a.75.75 0 01-1.06 0L2.22 9.28a.75.75 0 011.06-1.06L6 10.94l6.72-6.72a.75.75 0 011.06 0z"/></svg> Copied!`;
+    setTimeout(() => { btn.classList.remove('copied'); btn.innerHTML = original; }, 2000);
+  });
+}
+
+document.getElementById('copy-build').addEventListener('click', function() {
+  copyToClipboard(COMMANDS[currentTab].build, this);
+});
+
+document.getElementById('copy-bench').addEventListener('click', function() {
+  copyToClipboard(COMMANDS[currentTab].bench, this);
+});
+
+// ── SCROLL ANIMATIONS ──
+function initScrollObserver() {
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        if (entry.target.querySelector('.bar-fill')) {
+          entry.target.querySelectorAll('.bar-fill').forEach(el => el.classList.add('animate'));
+        }
+      }
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+}
+
+// ── URL PARAMS ──
+function applyURLParams() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('device')) {
+    document.getElementById('filter-device').value = params.get('device');
+  }
+  if (params.get('type')) {
+    document.getElementById('filter-type').value = params.get('type');
+  }
+  if (params.get('q')) {
+    document.getElementById('search-input').value = params.get('q');
+    searchQuery = params.get('q');
+  }
+  if (params.get('model')) {
+    document.getElementById('filter-model').value = params.get('model');
+  }
+}
+
+// ── BOOT ──
+loadData().then(() => {
+  applyURLParams();
+  applyFilters();
+});
+</script>
+</body>
+</html>

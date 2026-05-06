@@ -37,21 +37,21 @@ RX 6700 XT,12,Linux,llama.cpp,e15efe007,Qwen3.5-9B,Q4_K_M,8192,,809.88,,,99,yes,
 RX 6700 XT,12,Linux,llama.cpp,e15efe007,Qwen3.5-9B,Q4_K_M,,128,,46.41,,99,yes,,2026-04-02,,llama-bench tg128
 RX 6700 XT,12,Linux,llama.cpp,e15efe007,Qwen3.5-9B,Q4_K_M,,512,,46.34,,99,yes,,2026-04-02,,llama-bench tg512
 RX 6700 XT,12,Linux,llama.cpp,e15efe007,Qwen3.5-9B,Q4_K_M,,2048,,46.14,,99,yes,,2026-04-02,,llama-bench tg2048
-RTX 3090,24,Linux,llama.cpp,b7ad48ebd,gemma-4-26B-A4B-it,Q4_K_M,512,,3992.24,,,99,yes,,,,llama-bench pp512
-RTX 3090,24,Linux,llama.cpp,b7ad48ebd,gemma-4-26B-A4B-it,Q4_K_M,2048,,4009.18,,,99,yes,,,,llama-bench pp2048
-RTX 3090,24,Linux,llama.cpp,b7ad48ebd,gemma-4-26B-A4B-it,Q4_K_M,8192,,3838.53,,,99,yes,,,,llama-bench pp8192
-RTX 3090,24,Linux,llama.cpp,b7ad48ebd,gemma-4-26B-A4B-it,Q4_K_M,,128,,131.35,,99,yes,,,,llama-bench tg128
-RTX 3090,24,Linux,llama.cpp,b7ad48ebd,gemma-4-26B-A4B-it,Q4_K_M,,512,,129.55,,99,yes,,,,llama-bench tg512
-RTX 3090,24,Linux,llama.cpp,b7ad48ebd,gemma-4-26B-A4B-it,Q4_K_M,,2048,,124.32,,99,yes,,,,llama-bench tg2048
-RTX 4090,24,Linux,llama.cpp,650bf14eb,gemma-4-26B-A4B-it,Q4_K_M,512,,8617.84,,,99,yes,,,,llama-bench pp512
-RTX 4090,24,Linux,llama.cpp,650bf14eb,gemma-4-26B-A4B-it,Q4_K_M,2048,,8758.79,,,99,yes,,,,llama-bench pp2048
-RTX 4090,24,Linux,llama.cpp,650bf14eb,gemma-4-26B-A4B-it,Q4_K_M,8192,,8484.15,,,99,yes,,,,llama-bench pp8192
-RTX 4090,24,Linux,llama.cpp,650bf14eb,gemma-4-26B-A4B-it,Q4_K_M,,128,,161.43,,99,yes,,,,llama-bench tg128
-RTX 4090,24,Linux,llama.cpp,650bf14eb,gemma-4-26B-A4B-it,Q4_K_M,,512,,160.02,,99,yes,,,,llama-bench tg512
-RTX 4090,24,Linux,llama.cpp,650bf14eb,gemma-4-26B-A4B-it,Q4_K_M,,2048,,154.45,,99,yes,,,,llama-bench tg2048
-RTX 5090,32,Linux,llama.cpp,650bf14eb,gemma-4-26B-A4B-it,Q4_K_M,512,,9779.43,,,99,yes,,,,llama-bench pp512
-RTX 5090,32,Linux,llama.cpp,650bf14eb,gemma-4-26B-A4B-it,Q4_K_M,2048,,9829.97,,,99,yes,,,,llama-bench pp2048
-RTX 5090,32,Linux,llama.cpp,650bf14eb,gemma-4-26B-A4B-it,Q4_K_M,8192,,9654.95,,,99,yes,,,,llama-bench pp8192
-RTX 5090,32,Linux,llama.cpp,650bf14eb,gemma-4-26B-A4B-it,Q4_K_M,,128,,190.32,,99,yes,,,,llama-bench tg128
-RTX 5090,32,Linux,llama.cpp,650bf14eb,gemma-4-26B-A4B-it,Q4_K_M,,512,,201.92,,99,yes,,,,llama-bench tg512
-RTX 5090,32,Linux,llama.cpp,650bf14eb,gemma-4-26B-A4B-it,Q4_K_M,,2048,,198.15,,99,yes,,,,llama-bench tg2048
+RTX 3090,24,Linux,llama.cpp,b7ad48ebd,gemma-4-26B-A4B-it,Q4_K_M,512,,3992.24,,,99,yes,,,https://youtu.be/VYc47oqBnqI,llama-bench pp512
+RTX 3090,24,Linux,llama.cpp,b7ad48ebd,gemma-4-26B-A4B-it,Q4_K_M,2048,,4009.18,,,99,yes,,,https://youtu.be/VYc47oqBnqI,llama-bench pp2048
+RTX 3090,24,Linux,llama.cpp,b7ad48ebd,gemma-4-26B-A4B-it,Q4_K_M,8192,,3838.53,,,99,yes,,,https://youtu.be/VYc47oqBnqI,llama-bench pp8192
+RTX 3090,24,Linux,llama.cpp,b7ad48ebd,gemma-4-26B-A4B-it,Q4_K_M,,128,,131.35,,99,yes,,,https://youtu.be/VYc47oqBnqI,llama-bench tg128
+RTX 3090,24,Linux,llama.cpp,b7ad48ebd,gemma-4-26B-A4B-it,Q4_K_M,,512,,129.55,,99,yes,,,https://youtu.be/VYc47oqBnqI,llama-bench tg512
+RTX 3090,24,Linux,llama.cpp,b7ad48ebd,gemma-4-26B-A4B-it,Q4_K_M,,2048,,124.32,,99,yes,,,https://youtu.be/VYc47oqBnqI,llama-bench tg2048
+RTX 4090,24,Linux,llama.cpp,650bf14eb,gemma-4-26B-A4B-it,Q4_K_M,512,,8617.84,,,99,yes,,,https://youtu.be/VYc47oqBnqI,llama-bench pp512
+RTX 4090,24,Linux,llama.cpp,650bf14eb,gemma-4-26B-A4B-it,Q4_K_M,2048,,8758.79,,,99,yes,,,https://youtu.be/VYc47oqBnqI,llama-bench pp2048
+RTX 4090,24,Linux,llama.cpp,650bf14eb,gemma-4-26B-A4B-it,Q4_K_M,8192,,8484.15,,,99,yes,,,https://youtu.be/VYc47oqBnqI,llama-bench pp8192
+RTX 4090,24,Linux,llama.cpp,650bf14eb,gemma-4-26B-A4B-it,Q4_K_M,,128,,161.43,,99,yes,,,https://youtu.be/VYc47oqBnqI,llama-bench tg128
+RTX 4090,24,Linux,llama.cpp,650bf14eb,gemma-4-26B-A4B-it,Q4_K_M,,512,,160.02,,99,yes,,,https://youtu.be/VYc47oqBnqI,llama-bench tg512
+RTX 4090,24,Linux,llama.cpp,650bf14eb,gemma-4-26B-A4B-it,Q4_K_M,,2048,,154.45,,99,yes,,,https://youtu.be/VYc47oqBnqI,llama-bench tg2048
+RTX 5090,32,Linux,llama.cpp,650bf14eb,gemma-4-26B-A4B-it,Q4_K_M,512,,9779.43,,,99,yes,,,https://youtu.be/VYc47oqBnqI,llama-bench pp512
+RTX 5090,32,Linux,llama.cpp,650bf14eb,gemma-4-26B-A4B-it,Q4_K_M,2048,,9829.97,,,99,yes,,,https://youtu.be/VYc47oqBnqI,llama-bench pp2048
+RTX 5090,32,Linux,llama.cpp,650bf14eb,gemma-4-26B-A4B-it,Q4_K_M,8192,,9654.95,,,99,yes,,,https://youtu.be/VYc47oqBnqI,llama-bench pp8192
+RTX 5090,32,Linux,llama.cpp,650bf14eb,gemma-4-26B-A4B-it,Q4_K_M,,128,,190.32,,99,yes,,,https://youtu.be/VYc47oqBnqI,llama-bench tg128
+RTX 5090,32,Linux,llama.cpp,650bf14eb,gemma-4-26B-A4B-it,Q4_K_M,,512,,201.92,,99,yes,,,https://youtu.be/VYc47oqBnqI,llama-bench tg512
+RTX 5090,32,Linux,llama.cpp,650bf14eb,gemma-4-26B-A4B-it,Q4_K_M,,2048,,198.15,,99,yes,,,https://youtu.be/VYc47oqBnqI,llama-bench tg2048
